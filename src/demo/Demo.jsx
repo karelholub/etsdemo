@@ -308,6 +308,9 @@ export function TripHub({ demo, search }) {
     b = s.booking;
   const showTransfer = eligibleBodrumTransfer(s);
   const transferIncluded = s.stage === "booked" && hasTransfer(s);
+  const showRepeatBookingSlot =
+    s.stage === "completed" && b?.hotel_id === "agaya-bodrum" &&
+    [4, 5].includes(s.feedback?.rating) && s.email_permission && !s.complaint;
   const [rating, setRating] = useState("5");
   useEffect(() => {
     if (showTransfer && location.hash === "#ets-transfer") {
@@ -433,6 +436,9 @@ export function TripHub({ demo, search }) {
             </form>
           )}
           {s.feedback && <p role="status">Değerlendirmen için teşekkürler.</p>}
+          {showRepeatBookingSlot && (
+            <div className="ets-native-slot" id="ets-meiro-repeat-booking" />
+          )}
         </>
       ) : (
         <div className="ets-card">

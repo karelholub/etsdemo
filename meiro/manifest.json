@@ -154,11 +154,13 @@
  "journeys": {
   "Package retargeting · abandoned trip (cross-channel)": "a29b503c-9609-43f1-830c-0054fc2d792a",
   "Price watch alert": "0fe6d07a-cb98-4336-9f63-f932c79d4587",
-  "Online research → travel agency follow-up": "865569aa-04cb-4624-bece-4189e7a2f982"
+  "Online research → travel agency follow-up": "865569aa-04cb-4624-bece-4189e7a2f982",
+  "ETS Demo · Agaya repeat booking": "08501fd0-2f86-4421-9e14-71197d608fda"
  },
  "webBanners": {
   "inpage": "9b0cbda4-385f-4020-80b1-33986a5b6765",
-  "popup": "6540341a-5b29-4356-b9f2-c91474ad1ecb"
+  "popup": "6540341a-5b29-4356-b9f2-c91474ad1ecb",
+  "repeatBooking": "5e21deb9-e980-4ad6-a7a2-86b3bc80b863"
  },
  "pipe": {
   "event_destination": "110f981b-6872-47b3-b1e4-82f06080a87a",

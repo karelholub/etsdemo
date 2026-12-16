@@ -136,6 +136,21 @@ test("expired saved quote is blocked and price watch requires explicit permissio
   ).toBeVisible();
 });
 
+test("positive Agaya feedback makes the empty repeat-booking banner slot available", async ({ page }) => {
+  await page.getByRole("button", { name: "Meiro · Demo Studio", exact: true }).click();
+  await page.getByRole("button", { name: "Reset this scenario", exact: true }).click();
+  await page.getByRole("button", { name: "4 · Confirm demo booking", exact: true }).click();
+  await page.getByRole("button", { name: "5 · Complete trip", exact: true }).click();
+  await page.getByRole("button", { name: "Close demo studio", exact: true }).click();
+  const slot = page.locator("#ets-meiro-repeat-booking");
+  await expect(slot).toHaveCount(0);
+  await page.getByLabel("Puanın").selectOption("4");
+  await page.getByRole("button", { name: "Değerlendirmeyi kaydet" }).click();
+  await expect(page.getByText("Değerlendirmen için teşekkürler.")).toBeVisible();
+  await expect(slot).toHaveCount(1);
+  await expect(slot).toBeEmpty();
+});
+
 test("watched price remains consistent through the exact quote and booking", async ({
   page,
 }) => {

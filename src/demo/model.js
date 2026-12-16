@@ -249,6 +249,7 @@ export function reduce(s, type, p = {}) {
       ...next,
       stage: "booked",
       booking: p.booking,
+      feedback: s.booking?.id === p.booking.id ? s.feedback : null,
       extras: s.booking?.id === p.booking.id ? s.extras : [],
       watch: s.watch ? { ...s.watch, active: false } : null,
     };
@@ -303,6 +304,7 @@ export function snapshot(s) {
     ancillary_value: s.stage === "cancelled" ? 0 : s.extras.length * TRANSFER_PRICE,
     ancillary_margin: s.stage === "cancelled" ? 0 : s.extras.length * TRANSFER_MARGIN,
     feedback_received: !!s.feedback,
+    feedback_rating: s.feedback?.rating ?? null,
     watch_active: !!s.watch?.active,
     watch_permission: !!s.watch?.permission,
     watch_price: s.watch?.current_price || 0,

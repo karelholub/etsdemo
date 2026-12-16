@@ -54,4 +54,6 @@ My Trips uses the confirmed booking destination, package type, upcoming arrival,
 
 ## Native Web Banner events
 
+`ets_demo_state` includes `feedback_rating`, a numeric score from 1 to 5 when feedback exists for the current booking and `null` otherwise. A replacement booking clears the prior stay's rating. The repeat-booking banner uses a separate inline slot (`#ets-meiro-repeat-booking`) on My Trips. Its Meiro audience requires a completed synthetic Agaya Bodrum booking, a 4 or 5 rating, marketing permission, and no open service case.
+
 The Meiro SDK automatically emits `web_banner_impression`, `web_banner_click` and `web_banner_close` for native banners. Do not also emit these through `track()` or duplicate them as `ets_touchpoint`. Standard payloads include `banner_id`, `banner_name`, `banner_type`, `placement`, `source_slug`, `url`, `path` and `host`; click events also include `action_text` and `href`. The ETS banner IDs are not configured yet (`NATIVE_BANNERS` in `src/demo/NativeBanners.jsx`).

@@ -34,3 +34,14 @@ test('Bodrum transfer requires an eligible trip without an included transfer', (
   assert.equal(snapshot({ ...state, booking: { ...booking, transfer_included: true } }).transfer_owned, true);
   assert.equal(eligibleBodrumTransfer(reduce({ ...state, extras: ['transfer'] }, 'purchase', { booking: { ...booking, id: 'next-booking' } })), true);
 });
+
+test('feedback rating is recorded as a number and clears with a replacement booking', () => {
+  const completed = { ...ready(), stage: 'completed', booking: { id: 'agaya-stay' } };
+  assert.equal(snapshot(completed).feedback_rating, null);
+  const rated = reduce(completed, 'feedback', { rating: 4 });
+  assert.equal(snapshot(rated).feedback_rating, 4);
+  assert.equal(snapshot(rated).feedback_received, true);
+  const replacement = reduce(rated, 'purchase', { booking: { id: 'next-stay' } });
+  assert.equal(snapshot(replacement).feedback_rating, null);
+  assert.equal(snapshot(replacement).feedback_received, false);
+});
