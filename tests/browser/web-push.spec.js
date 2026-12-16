@@ -2,13 +2,10 @@ import { test, expect } from "@playwright/test";
 import {
   bodrumPushOffer,
   bodrumPushURL,
+  bodrumQuotePath,
 } from "../../src/demo/bodrumPushOffer.js";
 
-test("an opted-in Bodrum push opens the exact priced offer in a new tab", async ({
-  page,
-  context,
-  baseURL,
-}) => {
+test.beforeEach(async ({ context }) => {
   await context.route("https://ets-demo.eu1.pipes.meiro.io/**", (route) => {
     if (new URL(route.request().url()).pathname === "/mpt.js") {
       return route.fulfill({
@@ -27,6 +24,13 @@ test("an opted-in Bodrum push opens the exact priced offer in a new tab", async 
     }
     return route.fulfill({ contentType: "application/json", body: "{}" });
   });
+});
+
+test("an opted-in Bodrum push opens the exact priced offer in a new tab", async ({
+  page,
+  context,
+  baseURL,
+}) => {
   await page.goto("/");
   await page
     .getByRole("button", { name: "Tümünü Kabul Et", exact: true })
@@ -95,4 +99,92 @@ test("an opted-in Bodrum push opens the exact priced offer in a new tab", async 
   await expect(landing.locator(".booking-summary")).not.toContainText(
     "95.000 TL",
   );
+});
+
+test("the booking reminder restores only the same unexpired saved Bodrum quote", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Tümünü Kabul Et", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Meiro · Demo Studio", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Save the Agaya Bodrum quote" })
+    .click();
+  const savedLink = page.getByRole("link", {
+    name: "Open saved Bodrum checkout",
+  });
+  const pathname = await savedLink.getAttribute("href");
+  const clickURL = new URL(pathname, baseURL);
+  expect(clickURL.pathname).toBe(bodrumQuotePath);
+  expect([...clickURL.searchParams.keys()]).toEqual(["savedQuote"]);
+  const quoteId = clickURL.searchParams.get("savedQuote");
+  expect(quoteId).toMatch(/^[a-f0-9-]{36}$/);
+  await savedLink.click();
+  const guestForm = page.getByRole("heading", { name: "Misafir bilgileri" });
+  await expect(guestForm).toBeVisible();
+  await expect(page.locator(".booking-summary")).toContainText("196.000 TL");
+  await page
+    .getByRole("button", { name: "Rezervasyonumu tarayıcıda hatırlat" })
+    .click();
+  await expect(
+    page.getByText("Bu teklif için tarayıcı hatırlatması etkin."),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Meiro · Demo Studio", exact: true })
+    .click();
+  await page.getByRole("button", { name: /Leave for 30 minutes/ }).click();
+  const lastSnapshot = await page.evaluate(
+    () =>
+      window.__etsEvents.filter((item) => item.name === "ets_demo_state").at(-1)
+        .payload,
+  );
+  expect(lastSnapshot).toMatchObject({
+    action: "advance",
+    stage: "checkout",
+    quote_id: quoteId,
+    quote_push_reminder: true,
+  });
+  expect(
+    Date.parse(lastSnapshot.demo_clock) -
+      Date.parse(lastSnapshot.last_action_at),
+  ).toBe(30 * 60 * 1000);
+
+  const landing = await context.newPage();
+  await landing.goto(clickURL.href);
+  const summary = landing.locator(".booking-summary");
+  await expect(summary).toContainText("Agaya Bodrum");
+  await expect(summary).toContainText("Standart Oda");
+  await expect(summary).toContainText("Ultra Her Şey Dahil");
+  await expect(summary).toContainText("196.000 TL");
+  await expect(landing.locator(".checkout-form")).toContainText(
+    /14\.06\.2027.*21\.06\.2027.*2 Yetişkin/,
+  );
+
+  const wrongQuote = new URL(clickURL);
+  wrongQuote.searchParams.set(
+    "savedQuote",
+    "00000000-0000-0000-0000-000000000000",
+  );
+  await landing.goto(wrongQuote.href);
+  await expect(
+    landing.getByRole("heading", {
+      name: "Kaydedilen teklif artık kullanılamıyor",
+    }),
+  ).toBeVisible();
+  await expect(landing.locator(".checkout-form")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "+48 hours" }).click();
+  await landing.goto(clickURL.href);
+  await expect(
+    landing.getByRole("heading", {
+      name: "Kaydedilen teklif artık kullanılamıyor",
+    }),
+  ).toBeVisible();
+  await expect(landing.locator(".checkout-form")).toHaveCount(0);
 });

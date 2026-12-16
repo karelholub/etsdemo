@@ -17,10 +17,74 @@ import {
 import {
   bodrumPushOffer,
   bodrumPushURL,
+  bodrumQuoteURL,
   isBodrumPushOffer,
+  validBodrumQuote,
 } from "./bodrumPushOffer";
 import "./demo.css";
 const money = tl;
+
+function useTrackingReady() {
+  const [ready, setReady] = useState(isTrackingReady);
+  useEffect(() => {
+    const sync = () => setReady(isTrackingReady());
+    window.addEventListener("ets-sdk-status", sync);
+    window.addEventListener("ets-consent-changed", sync);
+    sync();
+    return () => {
+      window.removeEventListener("ets-sdk-status", sync);
+      window.removeEventListener("ets-consent-changed", sync);
+    };
+  }, []);
+  return ready;
+}
+
+export function QuotePushReminder({ demo, quote }) {
+  const ready = useTrackingReady();
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function changeReminder() {
+    const current = validBodrumQuote(readState(), quote.id);
+    if (!current) return;
+    if (current.push_reminder) {
+      demo.act("quote_push_disabled", { quote: { ...current, push_reminder: false } });
+      setMessage("");
+      return;
+    }
+    if (!isTrackingReady() || pending) return;
+    setPending(true);
+    setMessage("");
+    try {
+      const result = await window.mpt("webPush", "subscribe");
+      const latest = validBodrumQuote(readState(), quote.id);
+      if (!latest || readConsent() !== "granted") return;
+      if (result === "subscribed") {
+        demo.act("quote_push_enabled", { quote: { ...latest, push_reminder: true } });
+      } else {
+        setMessage(result === "denied"
+          ? "Bildirimler engellendi. Tarayıcı ayarlarından izin verebilirsin."
+          : "Tarayıcı bildirimi etkinleştirilemedi.");
+      }
+    } catch {
+      setMessage("Tarayıcı bildirimi etkinleştirilemedi.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="ets-watch">
+      <button type="button" className="ets-link" disabled={pending || (!ready && !quote.push_reminder)} onClick={changeReminder}>
+        {quote.push_reminder ? "Rezervasyon hatırlatmasını kapat" : "Rezervasyonumu tarayıcıda hatırlat"}
+      </button>
+      {quote.push_reminder && ready && <p role="status">Bu teklif için tarayıcı hatırlatması etkin.</p>}
+      {!ready && readConsent() !== "granted" && <p>Bildirimleri açmak için çerez ayarlarından izin ver.</p>}
+      {message && <p role="status">{message}</p>}
+    </div>
+  );
+}
+
 export function Personalization({ demo, go, search }) {
   const { state: s, decision: d, live } = demo;
   const seen = useRef(new Set());
@@ -78,7 +142,7 @@ export function PriceWatch({ demo, hotel, total, trip }) {
     [threshold, setThreshold] = useState(Math.floor(total * 0.95)),
     [permission, setPermission] = useState(false);
   const s = demo.state;
-  const [ready, setReady] = useState(isTrackingReady);
+  const ready = useTrackingReady();
   const [pushBusy, setPushBusy] = useState(false);
   const [pushMessage, setPushMessage] = useState("");
   const currentWatch =
@@ -94,17 +158,6 @@ export function PriceWatch({ demo, hotel, total, trip }) {
     currentWatch.threshold === bodrumPushOffer.threshold &&
     isBodrumPushOffer(currentWatch);
   const pushEnabled = currentWatch?.push_offer === bodrumPushOffer.id;
-
-  useEffect(() => {
-    const sync = () => setReady(isTrackingReady());
-    window.addEventListener("ets-sdk-status", sync);
-    window.addEventListener("ets-consent-changed", sync);
-    sync();
-    return () => {
-      window.removeEventListener("ets-sdk-status", sync);
-      window.removeEventListener("ets-consent-changed", sync);
-    };
-  }, []);
 
   async function changePushSubscription(endWatch = false) {
     if (!isTrackingReady() || !pilotWatch || pushBusy) return;
@@ -417,6 +470,7 @@ export function TripHub({ demo, search }) {
 }
 export function Presenter({ demo, go }) {
   const { state: s, act, reset, decision: d, live, status } = demo;
+  const pushQuote = validBodrumQuote(s);
   const [open, setOpen] = useState(location.pathname === "/demo"),
     [tab, setTab] = useState("story"),
     [preview, setPreview] = useState(null);
@@ -708,6 +762,20 @@ export function Presenter({ demo, go }) {
                   readConsent() === "granted" && demo.browserId && (
                     <p>Meiro browser ID for test send <code>{demo.browserId}</code></p>
                   )}
+                <h3>Abandoned booking Web Push</h3>
+                <button onClick={() => {
+                  const hotel = hotels.find((item) => item.id === bodrumPushOffer.hotel_id);
+                  act("checkout", {
+                    quote: { ...newQuote(hotel, bodrumPushOffer.trip, s), push_pilot: true },
+                    destination: bodrumPushOffer.trip.destination,
+                  });
+                }} disabled={!!pushQuote || !!s.booking || s.complaint}>
+                  Save the Agaya Bodrum quote
+                </button>
+                {pushQuote && <a href={bodrumQuoteURL(pushQuote)}>Open saved Bodrum checkout</a>}
+                {pushQuote?.push_reminder && readConsent() === "granted" && demo.browserId && (
+                  <p>Meiro browser ID for recovery test <code>{demo.browserId}</code></p>
+                )}
               </section>
             </>
           )}

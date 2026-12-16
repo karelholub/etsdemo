@@ -270,6 +270,7 @@ export function snapshot(s) {
     complaint: s.complaint,
     quote_id: s.quote?.id || "",
     quote_expires_at: s.quote?.expires_at || null,
+    quote_push_reminder: s.quote?.push_pilot === true && s.quote?.push_reminder === true,
     booking_id: s.booking?.id || "",
     departure_date: s.booking?.start || null,
     booked_value: s.booking?.total || 0,

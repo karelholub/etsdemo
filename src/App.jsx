@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNativeBanners, NativeBannerSlot } from "./demo/NativeBanners";
 import { useLifecycle } from "./demo/useLifecycle";
-import { Personalization, PriceWatch, TripHub, Presenter } from "./demo/Demo";
-import { newQuote, priceFor, offerKey, nightsBetween } from "./demo/model";
+import { Personalization, PriceWatch, QuotePushReminder, TripHub, Presenter } from "./demo/Demo";
+import { newQuote, priceFor, offerKey, nightsBetween, readState, resumeURL } from "./demo/model";
+import { bodrumQuotePath, validBodrumQuote } from "./demo/bodrumPushOffer";
 import { tl } from "./demo/content";
 import {
   asset,
@@ -232,9 +233,14 @@ function ScoreBadge({ h, compact = false }) {
 
 export function App() {
   const demo = useLifecycle();
-  const params = new URLSearchParams(
-    location.search || sessionStorage.getItem("ets-trip") || "",
-  );
+  const query = new URLSearchParams(location.search);
+  const isQuoteLink = location.pathname.startsWith("/rezervasyon/") && query.has("savedQuote");
+  const savedPushQuote = isQuoteLink && location.pathname === bodrumQuotePath
+    ? validBodrumQuote(demo.state, query.get("savedQuote"))
+    : null;
+  const params = new URLSearchParams(savedPushQuote
+    ? resumeURL(savedPushQuote).split("?")[1]
+    : location.search || sessionStorage.getItem("ets-trip") || "");
   const [route, setRoute] = useState(location.pathname),
     [destination, setDestination] = useState(
       params.get("destination") || "Bodrum",
@@ -313,14 +319,14 @@ export function App() {
   const referenceTotal = priceFor(hotel, tripSelection);
   useNativeBanners(route);
   const watch = demo.state.watch;
-  const total =
+  const total = savedPushQuote?.total ?? (
     watch?.active &&
     watch.hotel_id === hotel.id &&
     watch.trip &&
     offerKey(hotel, watch.trip) === offerKey(hotel, tripSelection) &&
     new Date(watch.expires_at) > new Date(demo.state.clock)
       ? watch.current_price
-      : referenceTotal;
+      : referenceTotal);
   const listPrice = (h) =>
     priceFor(h, {
       board: h.board,
@@ -410,7 +416,10 @@ export function App() {
     setConsent(granted);
     setConsentState(granted ? "granted" : "denied");
     setCookieOpen(false);
-    demo.act("analytics_consent");
+    const quote = demo.state.quote;
+    demo.act("analytics_consent", !granted && quote?.push_reminder
+      ? { quote: { ...quote, push_reminder: false } }
+      : {});
     if (granted) track("page_view", { page_path: route });
   }
   function openHotel(h, list = "Arama Sonuçları") {
@@ -1502,7 +1511,16 @@ export function App() {
             </div>
           </>
         )}
-        {route.startsWith("/rezervasyon/") && (
+        {route.startsWith("/rezervasyon/") && isQuoteLink && !savedPushQuote && (
+          <div className="container checkout-page">
+            <h1>Kaydedilen teklif artık kullanılamıyor</h1>
+            <p>Teklifin süresi dolmuş, tamamlanmış veya bu tarayıcıda kayıtlı olmayabilir.</p>
+            <button className="primary" onClick={() => go("/otel/" + hotel.id)}>
+              Otel tekliflerini gör
+            </button>
+          </div>
+        )}
+        {route.startsWith("/rezervasyon/") && (!isQuoteLink || savedPushQuote) && (
           <div className="container checkout-page">
             <button
               className="text-link back"
@@ -1531,13 +1549,15 @@ export function App() {
                 }}
                 onSubmit={(e) => {
                   e.preventDefault();
-                  const savedQuote = demo.state.quote;
+                  const currentState = readState();
+                  const savedQuote = currentState.quote;
                   if (
-                    savedQuote &&
+                    (isQuoteLink && !validBodrumQuote(currentState, query.get("savedQuote"))) ||
+                    (savedQuote &&
                     (new Date(savedQuote.expires_at) <
                       new Date(demo.state.clock) ||
                       savedQuote.hotel_id !== hotel.id ||
-                      Math.abs(savedQuote.total - total) > 0.01)
+                      Math.abs(savedQuote.total - total) > 0.01))
                   ) {
                     setNotice(
                       "Kaydedilen teklifin değişti veya süresi doldu. Lütfen odanı yeniden seç.",
@@ -1647,6 +1667,7 @@ export function App() {
                 <small className="demo-note">
                   Simüle fiyat · Ödeme alınmaz
                 </small>
+                {savedPushQuote && <QuotePushReminder key={savedPushQuote.id} demo={demo} quote={savedPushQuote} />}
               </aside>
             </div>
           </div>

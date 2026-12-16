@@ -64,6 +64,12 @@ Use the deployed demo origin in a supported desktop browser. Accept analytics co
 
 Reopen Demo Studio and select **Simulate price drop to 95.000 TL**. In the [draft Web Push campaign](https://ets-demo.eu1.pipes.meiro.io/channels/web-push/67438fb1-17b8-4b28-8814-7de635079e04), use **Review → Send test** and look up the profile by the browser ID shown in Demo Studio. Click the notification and check the same dates, room and board, and 95.000 TL in the booking summary. The link opens the exact itinerary in any browser. The simulated price uses the matching watch saved in the browser that subscribed. Keep the [journey](https://ets-demo.eu1.pipes.meiro.io/journeys/734e01d8-99de-4408-96a7-7210e73a4563) in draft.
 
+## Bodrum abandoned-booking Web Push pilot
+
+In **Demo Studio**, start a fresh Researcher run and select **Save the Agaya Bodrum quote**. Open **Open saved Bodrum checkout** and select **Rezervasyonumu tarayıcıda hatırlat**. Reopen Demo Studio and select **3 · Leave for 30 minutes**. The saved checkout is 14–21 June 2027, two adults, standard room, ultra all-inclusive, hotel only, at 196.000 TL.
+
+The [draft booking reminder campaign](https://ets-demo.eu1.pipes.meiro.io/channels/web-push/e0fd5413-6373-486d-93df-51417e694b1f) uses the eligible profile’s quote ID in the checkout link. The [journey](https://ets-demo.eu1.pipes.meiro.io/journeys/1c79b363-8ac1-4689-ab5d-fdeff2a6265b) rechecks opt-in, expiry, booking and service-case status before the campaign step. Keep it in draft. A test notification should be tested in the same browser that saved the quote. Other browsers and completed, replaced or expired quotes receive an unavailable-offer message.
+
 ## Native Meiro Web Banners
 
 Two examples are **authored and delivered by Meiro**, alongside the website-rendered lifecycle cards: [In-page · Bodrum sezon sonu](https://ets-demo.eu1.pipes.meiro.io/channels/web-banners/9b0cbda4-385f-4020-80b1-33986a5b6765) (homepage, 5 impressions per session) and [Popup · Fiyat alarmı rehberi](https://ets-demo.eu1.pipes.meiro.io/channels/web-banners/6540341a-5b29-4356-b9f2-c91474ad1ecb) (hotel page, click on “Fiyat alarmı nasıl çalışır?”, 1 per session). They are enabled only on the Etstur Web SDK source and on the hosts `etsdemo.netlify.app`, `127.0.0.1` and `localhost`. Customer content, layout, page/host conditions, trigger and frequency cap live in Engage → Channels → Web Banners; IDs are in `NATIVE_BANNERS` (`src/demo/NativeBanners.jsx`).

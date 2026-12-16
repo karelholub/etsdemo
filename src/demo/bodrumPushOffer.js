@@ -25,3 +25,20 @@ export const isBodrumPushOffer = (watch) =>
   watch?.hotel_id === hotel.id &&
   !!watch.trip &&
   offerKey(hotel, watch.trip) === offerKey(hotel, bodrumPushOffer.trip);
+
+export const bodrumQuotePath = `/rezervasyon/${hotel.id}`;
+export const bodrumQuoteURL = (quote) =>
+  `${bodrumQuotePath}?${new URLSearchParams({ savedQuote: quote.id })}`;
+
+export function validBodrumQuote(state, id = state.quote?.id) {
+  const { quote } = state;
+  return id &&
+    quote?.id === id &&
+    quote.push_pilot === true &&
+    state.stage === "checkout" &&
+    !state.booking &&
+    isBodrumPushOffer({ hotel_id: quote.hotel_id, trip: quote }) &&
+    Date.parse(quote.expires_at) > Math.max(Date.now(), Date.parse(state.clock))
+    ? quote
+    : null;
+}

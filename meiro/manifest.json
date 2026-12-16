@@ -8,6 +8,13 @@
   "messageVersionId": "911d2735-94a4-40d0-9e56-203361fce811",
   "journeyId": "734e01d8-99de-4408-96a7-7210e73a4563"
  },
+ "bodrumBookingWebPushPilot": {
+  "websiteId": "20a9c528-166f-434d-9bab-5566badf13bb",
+  "eligibilityAttributeId": "ets_demo_bodrum_booking_push_eligibility",
+  "campaignId": "e0fd5413-6373-486d-93df-51417e694b1f",
+  "messageVersionId": "1a684ee7-d7c2-4a05-b85c-f4d31d5303eb",
+  "journeyId": "1c79b363-8ac1-4689-ab5d-fdeff2a6265b"
+ },
  "webSource": {
   "name": "Etstur Web",
   "id": "83e10028-f775-427c-917d-ab1f65173d71",
