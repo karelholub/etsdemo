@@ -4,6 +4,7 @@ import { useLifecycle } from "./demo/useLifecycle";
 import { Personalization, PriceWatch, QuotePushReminder, TripHub, Presenter } from "./demo/Demo";
 import { newQuote, priceFor, offerKey, nightsBetween, readState, resumeURL } from "./demo/model";
 import { bodrumQuotePath, validBodrumQuote } from "./demo/bodrumPushOffer";
+import { BodrumAdvisor } from "./demo/BodrumAdvisor";
 import { tl } from "./demo/content";
 import {
   asset,
@@ -1012,6 +1013,9 @@ export function App() {
                   </aside>
                 )}
                 <section className="results-list">
+                  {route === "/oteller" && destination === "Bodrum" && !demo.state.complaint && demo.state.stage !== "booked" && (
+                    <BodrumAdvisor results={results} favorites={saved} openCookieSettings={() => setCookieOpen(true)} />
+                  )}
                   {route === "/oteller" && (
                     <>
                       <div className="member-strip">

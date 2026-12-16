@@ -1,0 +1,158 @@
+.advisor-card {
+  margin: 0 0 18px;
+  border: 1px solid #cfe2fa;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  color: #000929;
+}
+.advisor-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(125px, 1fr);
+  background: #edf5ff;
+}
+.advisor-intro > div {
+  padding: 21px 22px;
+}
+.advisor-intro > img {
+  width: 100%;
+  height: 100%;
+  min-height: 145px;
+  object-fit: cover;
+}
+.advisor-intro h2 {
+  margin: 4px 0 6px;
+  font-size: clamp(20px, 2.4vw, 27px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.advisor-intro p {
+  margin: 0 0 12px;
+}
+.advisor-intro .advisor-label {
+  margin: 0;
+  color: #064cb8;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.advisor-content {
+  padding: 18px 22px;
+}
+.advisor-content fieldset {
+  margin: 0 0 14px;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.advisor-content legend {
+  font-weight: 750;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.advisor-content legend span {
+  color: #496082;
+  font-size: 0.84em;
+  margin-left: 5px;
+}
+.advisor-hotel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.advisor-hotel-grid label,
+.advisor-opt-in {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.advisor-hotel-grid label {
+  padding: 8px;
+  border: 1px solid #dbe8f9;
+  border-radius: 7px;
+  min-height: 42px;
+  font-size: 0.88rem;
+}
+.advisor-hotel-grid input,
+.advisor-opt-in input {
+  flex-shrink: 0;
+  accent-color: #056bfd;
+}
+.advisor-hotel-grid label:has(input:checked) {
+  background: #edf5ff;
+  border-color: #95bffa;
+}
+.advisor-priority {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 650;
+  margin-bottom: 12px;
+}
+.advisor-priority select {
+  border: 1px solid #b8cdea;
+  border-radius: 6px;
+  padding: 6px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.advisor-opt-in {
+  margin-bottom: 7px;
+}
+.advisor-content .text-link {
+  padding: 5px 8px;
+}
+.advisor-settings {
+  background: #edf5ff;
+  padding: 8px;
+  border-radius: 6px;
+}
+.advisor-content button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.advisor-content button:focus-visible,
+.advisor-content input:focus-visible,
+.advisor-content select:focus-visible {
+  outline: 2px solid #064cb8;
+  outline-offset: 3px;
+}
+.advisor-email-preview {
+  display: block;
+  width: 100%;
+  height: 620px;
+  border: 1px solid #dbe8f9;
+  border-radius: 8px;
+  margin-top: 12px;
+}
+.advisor-receipt-list {
+  padding-left: 20px;
+}
+.advisor-reference {
+  overflow-wrap: anywhere;
+  color: #496082;
+  font-size: 0.8rem;
+}
+@media (max-width: 600px) {
+  .advisor-intro {
+    grid-template-columns: 1fr;
+  }
+  .advisor-intro > img {
+    height: 92px;
+    min-height: 0;
+    object-position: center 55%;
+    grid-row: 1;
+  }
+  .advisor-intro > div,
+  .advisor-content {
+    padding: 14px;
+  }
+  .advisor-hotel-grid {
+    grid-template-columns: 1fr;
+  }
+  .advisor-opt-in {
+    align-items: flex-start;
+  }
+}

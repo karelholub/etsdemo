@@ -1,6 +1,15 @@
 {
  "instance": "https://ets-demo.eu1.pipes.meiro.io",
  "generated": "2026-10-02",
+ "bodrumAdvisorPilot": {
+  "eventTypeId": "8ab50cde-3ec9-4841-88fc-9a0cdaf83ad5",
+  "attributeId": "ets_demo_bodrum_advisor_lead",
+  "reviewAudienceId": "5e5311ed-878e-4c3b-a520-0489a0982759",
+  "submissionGoalId": "ecfaaf87-4a84-4323-848c-79b0d7681e99",
+  "campaignId": "2a43bfc9-1495-463a-81b2-b98887d55929",
+  "messageVersionId": "dd967ef2-fd35-4398-b7f4-b9b033ceca6d",
+  "journeyId": "8ca2fe05-d196-451a-8437-e98735510fbd"
+ },
  "bodrumWebPushPilot": {
   "websiteId": "20a9c528-166f-434d-9bab-5566badf13bb",
   "eligibilityAttributeId": "ets_demo_bodrum_web_push_eligibility",
