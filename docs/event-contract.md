@@ -38,6 +38,10 @@ The website polls `https://ets-demo.eu1.pipes.meiro.io/profile-api/ets-demo?iden
 
 See [demo-runbook.md](demo-runbook.md). Meiro object IDs: `meiro/manifest.json`. When the Demo Studio confirms a booking, the Etstur Web source transform adds an `order_submitted` event (user_id, browser, email, crm_customer_id of a synthetic pool customer) — the website itself never sends typed names or emails.
 
+## Bodrum Web Push pilot
+
+`ets_demo_state` includes optional `watch_push_offer`. The website sets it to `bodrum-agaya-2027-06` after the Meiro SDK reports a successful subscription for the specific Agaya Bodrum watch. It clears the field when the visitor turns off browser notifications or ends the watch. The pilot also uses the existing watch threshold, price, expiry, explicit permission, booking stage, and service case fields. Meiro owns the native Web Push subscription, delivery, and click events.
+
 ## Native Web Banner events
 
 The Meiro SDK automatically emits `web_banner_impression`, `web_banner_click` and `web_banner_close` for native banners. Do not also emit these through `track()` or duplicate them as `ets_touchpoint`. Standard payloads include `banner_id`, `banner_name`, `banner_type`, `placement`, `source_slug`, `url`, `path` and `host`; click events also include `action_text` and `href`. The ETS banner IDs are not configured yet (`NATIVE_BANNERS` in `src/demo/NativeBanners.jsx`).

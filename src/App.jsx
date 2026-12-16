@@ -315,7 +315,9 @@ export function App() {
   const watch = demo.state.watch;
   const total =
     watch?.active &&
-    watch.offer_key === offerKey(hotel, tripSelection) &&
+    watch.hotel_id === hotel.id &&
+    watch.trip &&
+    offerKey(hotel, watch.trip) === offerKey(hotel, tripSelection) &&
     new Date(watch.expires_at) > new Date(demo.state.clock)
       ? watch.current_price
       : referenceTotal;

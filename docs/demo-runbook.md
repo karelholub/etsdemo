@@ -17,7 +17,7 @@ Prerequisite (to verify on the instance before presenting): the `ets_demo_state`
 5. Add the synthetic 2.400 TL transfer (assumed 720 TL contribution). The upsell stops. Essential service content remains.
 6. Complete the trip, submit feedback, and inspect rebooking. Open a service case to demonstrate marketing suppression. Cancellation also stops recovery and pre-trip offers and zeroes net stay/ancillary value.
 7. Reset to Frequent traveler (`vip`) or Lapsed traveler (`lapsed`) to show distinct recognition and win-back decisions. Switch to Control or withdraw marketing permission to see neutral content.
-8. Optional price-watch scene: seed an explicitly opted-in watch (threshold 100.000 TL, current 120.000 TL), simulate the price dropping to 95.000 TL, and preview the alert. Watch expiry, cancellation and purchase suppress alerts. A watched quote has a specific hotel, dates, party, room and board; changed selections use the normal reference price.
+8. For the Web Push pilot, use the Agaya Bodrum price-watch scene below. Watch expiry, cancellation and purchase suppress alerts. Changed selections use the normal reference price.
 9. Open Value & reporting, then Meiro Reporting. Explain observed synthetic activity separately from the editable hypothetical ROI example (defaults: 85.000 TL net booking value, 12% margin, 170.000 TL intervention cost → 140% illustrative ROI).
 
 Time advances only for this synthetic scenario. It never changes instance time or other journeys. Marketing previews have a 24-demo-hour cap and a per-step/per-trip deduplication key, mirrored locally (and expected to be enforced in Meiro). The template gallery is explicitly a design preview and does not count as an eligible communication.
@@ -36,7 +36,7 @@ All objects below are on ets-demo with plain names; IDs are in [`meiro/manifest.
 
 **Audiences** — `Lifecycle · …` (13 live decisions), *Identified at web order*, *Online research → offline booking*, *Cross-device customers (web + app)*, *Known only from the travel agency*, *Suppress · CRM campaigns / paid media / acquisition*, *Package retargeting · eligible*, *Agency customers researching online*.
 
-**Journeys & campaigns** (drafts, never launched): *Package retargeting · abandoned trip (cross-channel)*, *Price watch alert*, *Online research → travel agency follow-up*, with seven Turkish email/SMS drafts (*Retargeting 1–3*, *Fiyat alarmı*, *Acente danışmanlığı*). No email/SMS/WhatsApp/push transport is configured on ets-demo, so nothing can be sent; the instance's marketing footer still uses the placeholder unsubscribe URL.
+**Journeys & campaigns** (drafts, never launched): *Package retargeting · abandoned trip (cross-channel)*, *Price watch alert*, *Online research → travel agency follow-up*, with seven Turkish email/SMS drafts (*Retargeting 1–3*, *Fiyat alarmı*, *Acente danışmanlığı*). The separate Bodrum Web Push draft uses the registered demo website. Email and SMS remain preview channels for this demo.
 
 The website catalogue contains seven Bodrum reference hotels and five synthetic “(Demo)” hotels sharing website IDs (`agaya-bodrum`, `sarpedor-boutique-hotel`, …). Prices are TL reference totals; room, board, party, nights, travel type and explicit simulated price changes determine the current quote total. It is not a live inventory or price feed.
 
@@ -57,6 +57,12 @@ Local preview: `npm run dev -- --host 127.0.0.1 --port 5173`.
 Build: `npm run build`.
 Rule tests: `node --test tests/lifecycle.test.mjs`.
 Browser tests: `npm test` (set `PLAYWRIGHT_EXECUTABLE_PATH` if using an existing local Chrome/Chromium).
+
+## Bodrum Web Push pilot
+
+Use the deployed demo origin in a supported desktop browser. Accept analytics cookies, open **Demo Studio**, select **Seed explicit price watch**, and open **Open exact Bodrum offer**. On the hotel page choose **Fiyat düşünce tarayıcımda bildir** and allow notifications. The seeded Agaya Bodrum stay is 14–21 June 2027, two adults, standard room, ultra all-inclusive, hotel only. The threshold is 100.000 TL.
+
+Reopen Demo Studio and select **Simulate price drop to 95.000 TL**. In the [draft Web Push campaign](https://ets-demo.eu1.pipes.meiro.io/channels/web-push/67438fb1-17b8-4b28-8814-7de635079e04), use **Review → Send test** and look up the profile by the browser ID shown in Demo Studio. Click the notification and check the same dates, room and board, and 95.000 TL in the booking summary. The link opens the exact itinerary in any browser. The simulated price uses the matching watch saved in the browser that subscribed. Keep the [journey](https://ets-demo.eu1.pipes.meiro.io/journeys/734e01d8-99de-4408-96a7-7210e73a4563) in draft.
 
 ## Native Meiro Web Banners
 

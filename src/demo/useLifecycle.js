@@ -8,6 +8,7 @@ import {
   decide,
   freshState,
   LIFECYCLE_EVENT,
+  STATE_KEY,
 } from "./model";
 const API =
   import.meta.env.VITE_MEIRO_PROFILE_URL ||
@@ -15,6 +16,7 @@ const API =
 export function useLifecycle() {
   const [state, setState] = useState(readState),
     [remote, setRemote] = useState(null),
+    [browserId, setBrowserId] = useState(null),
     [status, setStatus] = useState("Waiting for consent");
   const act = useCallback((type, p = {}) => {
     const current = readState();
@@ -56,8 +58,17 @@ export function useLifecycle() {
       setState(e.detail);
       setRemote(null);
     };
+    const syncOtherTab = (event) => {
+      if (event.key !== STATE_KEY) return;
+      setState(readState());
+      setRemote(null);
+    };
     window.addEventListener(LIFECYCLE_EVENT, listener);
-    return () => window.removeEventListener(LIFECYCLE_EVENT, listener);
+    window.addEventListener("storage", syncOtherTab);
+    return () => {
+      window.removeEventListener(LIFECYCLE_EVENT, listener);
+      window.removeEventListener("storage", syncOtherTab);
+    };
   }, []);
   useEffect(() => {
     let stopped = false,
@@ -65,6 +76,7 @@ export function useLifecycle() {
     async function refresh() {
       if (readConsent() !== "granted" || !window.mpt) {
         setRemote(null);
+        setBrowserId(null);
         setStatus("Consent not granted");
         return;
       }
@@ -76,6 +88,7 @@ export function useLifecycle() {
           ),
         ]);
         if (!user) throw Error("No SDK identifier");
+        if (!stopped) setBrowserId(user);
         controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 5000);
         let response;
@@ -150,6 +163,7 @@ export function useLifecycle() {
       : decide(state),
     live: !!remote,
     status,
+    browserId,
     emailEligibility: remote?.email_eligibility,
   };
 }

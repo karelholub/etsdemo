@@ -283,6 +283,7 @@ export function snapshot(s) {
     watch_price: s.watch?.current_price || 0,
     watch_threshold: s.watch?.threshold || 0,
     watch_expires_at: s.watch?.expires_at || null,
+    watch_push_offer: s.watch?.push_offer || null,
     searched: s.ledger.some((e) => e.type === "search") ? 1 : 0,
     checkout_started: s.quote || s.booking ? 1 : 0,
     confirmed: s.booking ? 1 : 0,
@@ -352,6 +353,7 @@ export const offerKey = (hotel, trip) =>
     trip.board,
     trip.room,
     trip.travelType,
+    trip.departure,
   ]);
 
 export const watchURL = (watch) =>

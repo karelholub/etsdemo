@@ -1,6 +1,13 @@
 {
  "instance": "https://ets-demo.eu1.pipes.meiro.io",
  "generated": "2026-10-02",
+ "bodrumWebPushPilot": {
+  "websiteId": "20a9c528-166f-434d-9bab-5566badf13bb",
+  "eligibilityAttributeId": "ets_demo_bodrum_web_push_eligibility",
+  "campaignId": "67438fb1-17b8-4b28-8814-7de635079e04",
+  "messageVersionId": "911d2735-94a4-40d0-9e56-203361fce811",
+  "journeyId": "734e01d8-99de-4408-96a7-7210e73a4563"
+ },
  "webSource": {
   "name": "Etstur Web",
   "id": "83e10028-f775-427c-917d-ab1f65173d71",

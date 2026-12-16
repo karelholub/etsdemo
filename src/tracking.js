@@ -8,7 +8,9 @@ export const CONSENT_KEY = "ets-consent";
 export const BRAND = "etstur";
 export const CURRENCY = "TRY";
 let started = false;
+let loaded = false;
 export const readConsent = () => localStorage.getItem(CONSENT_KEY);
+export const isTrackingReady = () => loaded && readConsent() === "granted";
 export function startTracking() {
   if (started || readConsent() !== "granted") return;
   started = true;
@@ -37,10 +39,12 @@ export function startTracking() {
     window.dispatchEvent(
       new CustomEvent("ets-sdk-status", { detail: "unavailable" }),
     );
-  script.onload = () =>
+  script.onload = () => {
+    loaded = true;
     window.dispatchEvent(
       new CustomEvent("ets-sdk-status", { detail: "loaded" }),
     );
+  };
   document.head.appendChild(script);
 }
 export function setConsent(granted) {

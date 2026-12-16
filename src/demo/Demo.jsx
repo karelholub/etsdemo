@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { NativeBannerGuide } from "./NativeBanners";
-import { track, readConsent } from "../tracking";
+import { track, readConsent, isTrackingReady } from "../tracking";
 import { hotels, asset } from "../data";
 import { textFor, emailHTML, tl } from "./content";
 import {
@@ -9,10 +9,16 @@ import {
   emailEligibility,
   priceFor,
   offerKey,
+  readState,
   watchURL,
   TRANSFER_PRICE,
   TRANSFER_MARGIN,
 } from "./model";
+import {
+  bodrumPushOffer,
+  bodrumPushURL,
+  isBodrumPushOffer,
+} from "./bodrumPushOffer";
 import "./demo.css";
 const money = tl;
 export function Personalization({ demo, go, search }) {
@@ -72,6 +78,74 @@ export function PriceWatch({ demo, hotel, total, trip }) {
     [threshold, setThreshold] = useState(Math.floor(total * 0.95)),
     [permission, setPermission] = useState(false);
   const s = demo.state;
+  const [ready, setReady] = useState(isTrackingReady);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushMessage, setPushMessage] = useState("");
+  const currentWatch =
+    s.watch?.active &&
+    s.watch.hotel_id === hotel.id &&
+    new Date(s.watch.expires_at) > new Date(s.clock) &&
+    s.watch.trip &&
+    offerKey(hotel, s.watch.trip) === offerKey(hotel, trip)
+      ? s.watch
+      : null;
+  const pilotWatch =
+    currentWatch &&
+    currentWatch.threshold === bodrumPushOffer.threshold &&
+    isBodrumPushOffer(currentWatch);
+  const pushEnabled = currentWatch?.push_offer === bodrumPushOffer.id;
+
+  useEffect(() => {
+    const sync = () => setReady(isTrackingReady());
+    window.addEventListener("ets-sdk-status", sync);
+    window.addEventListener("ets-consent-changed", sync);
+    sync();
+    return () => {
+      window.removeEventListener("ets-sdk-status", sync);
+      window.removeEventListener("ets-consent-changed", sync);
+    };
+  }, []);
+
+  async function changePushSubscription(endWatch = false) {
+    if (!isTrackingReady() || !pilotWatch || pushBusy) return;
+    setPushBusy(true);
+    setPushMessage("");
+    try {
+      const result = await window.mpt(
+        "webPush",
+        pushEnabled ? "unsubscribe" : "subscribe",
+      );
+      const watch = readState().watch;
+      if (
+        watch?.id !== currentWatch.id ||
+        !watch.active ||
+        readConsent() !== "granted"
+      ) return;
+      if (result === "subscribed") {
+        demo.act("watch_push_enabled", {
+          watch: { ...watch, push_offer: bodrumPushOffer.id },
+        });
+        setPushMessage("Bu demo fiyat alarmı için tarayıcı bildirimleri etkin.");
+      } else if (result === "unsubscribed" || result === "not_subscribed") {
+        demo.act("watch_push_disabled", {
+          watch: { ...watch, active: !endWatch, push_offer: null },
+        });
+        setPushMessage("Tarayıcı bildirimleri kapatıldı.");
+      } else {
+        const messages = {
+          denied: "Bildirimler engellendi. Tarayıcı ayarlarından izin verebilirsin.",
+          dismissed: "Bildirim izni verilmedi. Dilersen tekrar deneyebilirsin.",
+          unsupported: "Bu tarayıcıda web bildirimleri kullanılamıyor.",
+          consent_required: "Bildirimleri açmak için önce çerez ayarlarından izin ver.",
+        };
+        setPushMessage(messages[result] || "Bildirimler şu anda etkinleştirilemiyor.");
+      }
+    } catch {
+      setPushMessage("Bildirim ayarı güncellenemedi. Tekrar deneyebilirsin.");
+    } finally {
+      setPushBusy(false);
+    }
+  }
   return (
     <section className="ets-watch" id="ets-price-watch">
       {readConsent() === "granted" && (
@@ -87,7 +161,14 @@ export function PriceWatch({ demo, hotel, total, trip }) {
         className="ets-link"
         data-ets-watch-open
         aria-expanded={open}
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          if (!open) {
+            setThreshold(isBodrumPushOffer({ hotel_id: hotel.id, trip })
+              ? bodrumPushOffer.threshold
+              : Math.floor(total * 0.95));
+          }
+          setOpen(!open);
+        }}
       >
         ♡ Fiyatı takip et
       </button>
@@ -130,24 +211,39 @@ export function PriceWatch({ demo, hotel, total, trip }) {
               checked={permission}
               onChange={(e) => setPermission(e.target.checked)}
             />
-            Bu demo teklif için fiyat alarmı almak istiyorum. Gönderim
-            yapılmaz.
+            {isBodrumPushOffer({ hotel_id: hotel.id, trip })
+              ? "Bu demo teklif için fiyat alarmı almak istiyorum."
+              : "Bu demo teklif için fiyat alarmı almak istiyorum. Gönderim yapılmaz."}
           </label>
           <button className="primary">Fiyat alarmını kaydet</button>
         </form>
       )}
-      {s.watch?.active && s.watch.hotel_id === hotel.id && (
+      {currentWatch && (
         <p role="status">
-          {money(s.watch.threshold)} için fiyat alarmı kaydedildi.{" "}
+          {money(currentWatch.threshold)} için fiyat alarmı kaydedildi.{" "}
           <button
             className="ets-link"
-            onClick={() =>
-              demo.act("watch", { watch: { ...s.watch, active: false } })
-            }
+            disabled={pushBusy}
+            onClick={() => {
+              if (pushEnabled && ready) {
+                void changePushSubscription(true);
+              } else {
+                demo.act("watch", { watch: { ...currentWatch, active: false, push_offer: null } });
+              }
+            }}
           >
             Sonlandır
           </button>
         </p>
+      )}
+      {pilotWatch && (
+        <div>
+          <button type="button" className="ets-link" disabled={!ready || pushBusy} onClick={() => changePushSubscription()}>
+            {pushEnabled ? "Tarayıcı bildirimlerini kapat" : "Fiyat düşünce tarayıcımda bildir"}
+          </button>
+          {readConsent() !== "granted" && <p>Bildirimleri açmak için çerez ayarlarından izin ver.</p>}
+          {pushMessage && <p role="status">{pushMessage}</p>}
+        </div>
       )}
     </section>
   );
@@ -394,7 +490,7 @@ export function Presenter({ demo, go }) {
             </button>
           </div>
           <p className="ets-notice">
-            Synthetic demo · accelerated time · website and email previews only
+            Synthetic demo · accelerated time · email previews and opt-in Web Push tests
           </p>
           <div className="ets-tabs">
             {[
@@ -574,36 +670,44 @@ export function Presenter({ demo, go }) {
                 ))}
                 <h3>Price watch scene</h3>
                 <button
-                  onClick={() =>
+                  onClick={() => {
+                    const offer = bodrumPushOffer;
                     act("watch", {
                       watch: {
                         id: crypto.randomUUID(),
-                        hotel_id: h.id,
-                        trip,
-                        offer_key: offerKey(h, trip),
+                        hotel_id: offer.hotel_id,
+                        trip: offer.trip,
+                        offer_key: offerKey({ id: offer.hotel_id }, offer.trip),
                         active: true,
                         permission: true,
-                        threshold: 100000,
-                        current_price: 120000,
+                        threshold: offer.threshold,
+                        current_price: offer.initialPrice,
                         expires_at: new Date(
                           new Date(s.clock).getTime() + 30 * 86400000,
                         ).toISOString(),
                       },
-                    })
-                  }
+                    });
+                  }}
                 >
                   Seed explicit price watch
                 </button>
                 <button
-                  disabled={!s.watch?.active}
+                  disabled={!s.watch?.active || !isBodrumPushOffer(s.watch) ||
+                    s.watch.current_price <= bodrumPushOffer.alertPrice ||
+                    new Date(s.watch.expires_at) <= new Date(s.clock)}
                   onClick={() =>
                     act("price_changed", {
-                      watch: { ...s.watch, current_price: 95000 },
+                      watch: { ...s.watch, current_price: bodrumPushOffer.alertPrice },
                     })
                   }
                 >
                   Simulate price drop to 95.000 TL
                 </button>
+                <a href={bodrumPushURL}>Open exact Bodrum offer</a>
+                {s.watch?.push_offer === bodrumPushOffer.id &&
+                  readConsent() === "granted" && demo.browserId && (
+                    <p>Meiro browser ID for test send <code>{demo.browserId}</code></p>
+                  )}
               </section>
             </>
           )}
