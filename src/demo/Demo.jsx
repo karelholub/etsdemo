@@ -13,6 +13,8 @@ import {
   watchURL,
   TRANSFER_PRICE,
   TRANSFER_MARGIN,
+  eligibleBodrumTransfer,
+  hasTransfer,
 } from "./model";
 import {
   bodrumPushOffer,
@@ -304,7 +306,14 @@ export function PriceWatch({ demo, hotel, total, trip }) {
 export function TripHub({ demo, search }) {
   const s = demo.state,
     b = s.booking;
+  const showTransfer = eligibleBodrumTransfer(s);
+  const transferIncluded = s.stage === "booked" && hasTransfer(s);
   const [rating, setRating] = useState("5");
+  useEffect(() => {
+    if (showTransfer && location.hash === "#ets-transfer") {
+      document.getElementById("ets-transfer")?.scrollIntoView();
+    }
+  }, [showTransfer]);
   return (
     <section className="container ets-hub">
       <p className="ets-eyebrow">ETS İLE TATİL</p>
@@ -357,6 +366,7 @@ export function TripHub({ demo, search }) {
                   {t}
                 </label>
               ))}
+              {transferIncluded && <p role="status" className="ets-transfer-status">Transferin rezervasyonuna dahil.</p>}
               {s.complaint && (
                 <div role="status" className="ets-notice">
                   <strong>Talebin işleme alındı.</strong>
@@ -381,29 +391,20 @@ export function TripHub({ demo, search }) {
               )}
             </article>
           </div>
-          {s.stage === "booked" &&
-            !s.complaint &&
-            new Date(s.clock) < new Date(b.start) && (
-              <article className="ets-card ets-extra">
+          {showTransfer && (
+              <article id="ets-transfer" aria-labelledby="ets-transfer-title" className="ets-card ets-extra ets-transfer">
                 <div>
-                  <p className="ets-eyebrow">TATİLİNE UYGUN</p>
-                  <h2>Havalimanından otele rahat ulaşım</h2>
-                  <p>
-                    {s.extras.includes("transfer")
-                      ? "Transferin rezervasyonuna dahil."
-                      : "Havalimanı transferi demo rezervasyonunda henüz yok."}
-                  </p>
+                  <p className="ets-eyebrow">BODRUM · TATİLİNE HAZIRLIK</p>
+                  <h2 id="ets-transfer-title">Havalimanından otele ulaşımını planla</h2>
+                  <p><strong>{b.hotel}</strong> · {new Date(b.start).toLocaleDateString("tr-TR", {dateStyle: "long", timeZone: "UTC"})}</p>
+                  <p>Bu demo rezervasyonu için havalimanı transferi ekleyebilirsin.</p>
                 </div>
-                {!s.extras.includes("transfer") && (
-                  <button
-                    className="primary"
-                    onClick={() =>
-                      demo.act("extra", { extra: "transfer", value: TRANSFER_PRICE })
-                    }
-                  >
+                <div className="ets-transfer-action">
+                  <button className="primary" onClick={() => demo.act("extra", { extra: "transfer", value: TRANSFER_PRICE, bookingId: b.id })}>
                     Transfer ekle · {money(TRANSFER_PRICE)} (Demo)
                   </button>
-                )}
+                  <small>Demo ek hizmet · Ödeme alınmaz</small>
+                </div>
               </article>
             )}
           {s.stage === "completed" && !s.feedback && (

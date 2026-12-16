@@ -10,6 +10,7 @@ export const CURRENCY = "TRY";
 // Synthetic airport-transfer extra and its assumed contribution (TL).
 export const TRANSFER_PRICE = 2400;
 export const TRANSFER_MARGIN = 720;
+export const TRANSFER_LOOKAHEAD_DAYS = 14;
 export const now = () => new Date().toISOString();
 export const uid = () => crypto.randomUUID();
 export function freshState(persona = "researcher") {
@@ -57,6 +58,28 @@ export function saveState(s) {
 export function hoursSince(s, t) {
   return t ? (new Date(s.clock) - new Date(t)) / 3600000 : Infinity;
 }
+
+export function hasTransfer(state) {
+  return state.booking?.transfer_included === true || state.extras.includes("transfer");
+}
+
+export function eligibleBodrumTransfer(state) {
+  const { booking } = state;
+  if (
+    state.stage !== "booked" ||
+    booking?.destination !== "Bodrum" ||
+    !booking.id ||
+    !["Sadece Otel", "Uçak + Otel"].includes(booking.travelType) ||
+    state.complaint ||
+    !state.email_permission ||
+    state.experiment !== "treatment" ||
+    hasTransfer(state)
+  ) return false;
+
+  const daysUntilArrival = (Date.parse(booking.start) - Math.max(Date.now(), Date.parse(state.clock))) / 86400000;
+  return daysUntilArrival > 0 && daysUntilArrival <= TRANSFER_LOOKAHEAD_DAYS;
+}
+
 export function candidate(s) {
   if (s.complaint)
     return {
@@ -78,7 +101,7 @@ export function candidate(s) {
         reason: "Departure has passed; no pre-trip promotions.",
         marketing: false,
       };
-    if (days <= 14 && !s.extras.includes("transfer"))
+    if (days <= TRANSFER_LOOKAHEAD_DAYS && !hasTransfer(s))
       return {
         key: "pretrip",
         reason: "Departure within 14 days; transfer not booked.",
@@ -226,6 +249,7 @@ export function reduce(s, type, p = {}) {
       ...next,
       stage: "booked",
       booking: p.booking,
+      extras: s.booking?.id === p.booking.id ? s.extras : [],
       watch: s.watch ? { ...s.watch, active: false } : null,
     };
   if (type === "cancel") next = { ...next, stage: "cancelled", watch: null };
@@ -275,7 +299,7 @@ export function snapshot(s) {
     departure_date: s.booking?.start || null,
     booked_value: s.booking?.total || 0,
     net_value: s.stage === "cancelled" ? 0 : s.booking?.total || 0,
-    transfer_owned: s.extras.includes("transfer"),
+    transfer_owned: hasTransfer(s),
     ancillary_value: s.stage === "cancelled" ? 0 : s.extras.length * TRANSFER_PRICE,
     ancillary_margin: s.stage === "cancelled" ? 0 : s.extras.length * TRANSFER_MARGIN,
     feedback_received: !!s.feedback,

@@ -48,6 +48,10 @@ For the abandoned-booking demo, `quote_push_reminder` is true only for the opted
 
 Submitting the Bodrum results form emits the existing `generate_lead` event on Etstur Web after analytics consent. The payload contains a synthetic `lead_id` and matching `event_id`, `lead_source` (`ets-bodrum-advisor`), `lead_type` (`bodrum_advisor_request`), the selected hotel IDs and labels, the travel priority, and the optional `shortlist_email_requested` flag. The form has no fields for real contact details. Repeating an identical form in the same browser session reopens the existing receipt. `generate_lead` represents a submitted request. Qualification and conversion are separate events.
 
+## Bodrum pre-trip transfer
+
+My Trips uses the confirmed booking destination, package type, upcoming arrival, demo treatment and consent, service-case state, and transfer ownership. Adding a transfer emits the existing `ets_demo_state` action `extra` with the same `booking_id` and `transfer_owned: true`. Transfer ownership includes a transfer already present on the booking. The website preview does not emit native in-app impression or click events.
+
 ## Native Web Banner events
 
 The Meiro SDK automatically emits `web_banner_impression`, `web_banner_click` and `web_banner_close` for native banners. Do not also emit these through `track()` or duplicate them as `ets_touchpoint`. Standard payloads include `banner_id`, `banner_name`, `banner_type`, `placement`, `source_slug`, `url`, `path` and `host`; click events also include `action_text` and `href`. The ETS banner IDs are not configured yet (`NATIVE_BANNERS` in `src/demo/NativeBanners.jsx`).

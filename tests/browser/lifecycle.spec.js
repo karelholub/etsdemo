@@ -55,6 +55,12 @@ test("presenter lifecycle, email cap, cancellation and responsive trip hub", asy
   await page
     .getByRole("button", { name: "Close demo studio", exact: true })
     .click();
+  const offer = page.getByRole("article", { name: "Havalimanından otele ulaşımını planla" });
+  await expect(offer).toContainText("Agaya Bodrum");
+  await page.getByRole("button", { name: "Demo talebi oluştur" }).click();
+  await expect(offer).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Tatile hazırlık" })).toBeVisible();
+  await page.getByRole("button", { name: "Demo talebini kapat" }).click();
   await page
     .getByRole("button", {
       name: "Transfer ekle · 2.400 TL (Demo)",
@@ -64,6 +70,7 @@ test("presenter lifecycle, email cap, cancellation and responsive trip hub", asy
   await expect(
     page.getByText("Transferin rezervasyonuna dahil."),
   ).toBeVisible();
+  await expect(offer).toHaveCount(0);
   await page
     .getByRole("button", { name: "Meiro · Demo Studio", exact: true })
     .click();

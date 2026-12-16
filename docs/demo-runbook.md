@@ -76,6 +76,14 @@ Open Bodrum search results and choose **Bodrum listemi oluştur**. Select up to 
 
 In Meiro, find the request through the [Bodrum advisor review queue](https://ets-demo.eu1.pipes.meiro.io/audiences/5e5311ed-878e-4c3b-a520-0489a0982759) and the [submission Goal](https://ets-demo.eu1.pipes.meiro.io/goals/ecfaaf87-4a84-4323-848c-79b0d7681e99). The queue is a demo handoff view for manual review. The [journey](https://ets-demo.eu1.pipes.meiro.io/journeys/8ca2fe05-d196-451a-8437-e98735510fbd) and [email](https://ets-demo.eu1.pipes.meiro.io/channels/email/2a43bfc9-1495-463a-81b2-b98887d55929) are drafts. No external advisor assignment or email delivery occurs in the demo.
 
+## Bodrum pre-trip transfer
+
+In **Demo Studio**, reset to Researcher, select Bodrum and Treatment, and confirm the demo booking. Open **Rezervasyonlarım**. The transfer card shows the booked hotel and arrival date when the stay starts within 14 days, the trip is hotel-only or flight-plus-hotel, demo marketing permission is granted, and the booking has no transfer or open case. Adding the synthetic 2.400 TL transfer replaces the card with a confirmation on the trip checklist. An open case keeps the checklist and hides the offer.
+
+The [native inline transfer draft](https://ets-demo.eu1.pipes.meiro.io/channels/in-app-messaging/82076c50-a652-46ab-abc4-01c7c0c976d7) targets the [eligible Bodrum transfers audience](https://ets-demo.eu1.pipes.meiro.io/audiences/e11899cc-c12e-43db-96f7-630b5a2c8fee) once per session on `my_trips`. Delivery stays disabled. `my_trips_transfer` is the proposed named placement. The native app team needs to wire the placement and verify the app link on iOS and Android. The draft uses an HTTPS link to the demo transfer section.
+
+The eligibility attribute calculates `hotel_name` and `arrival` only for eligible synthetic profiles. Before using those fields in native creative, review and add the attribute to the managed mobile Profile API and declare it required on the message. The disabled draft uses audience targeting with Bodrum-specific copy. The website preview already renders the hotel and arrival date from the saved booking.
+
 ## Native Meiro Web Banners
 
 Two examples are **authored and delivered by Meiro**, alongside the website-rendered lifecycle cards: [In-page · Bodrum sezon sonu](https://ets-demo.eu1.pipes.meiro.io/channels/web-banners/9b0cbda4-385f-4020-80b1-33986a5b6765) (homepage, 5 impressions per session) and [Popup · Fiyat alarmı rehberi](https://ets-demo.eu1.pipes.meiro.io/channels/web-banners/6540341a-5b29-4356-b9f2-c91474ad1ecb) (hotel page, click on “Fiyat alarmı nasıl çalışır?”, 1 per session). They are enabled only on the Etstur Web SDK source and on the hosts `etsdemo.netlify.app`, `127.0.0.1` and `localhost`. Customer content, layout, page/host conditions, trigger and frequency cap live in Engage → Channels → Web Banners; IDs are in `NATIVE_BANNERS` (`src/demo/NativeBanners.jsx`).

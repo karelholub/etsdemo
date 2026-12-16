@@ -99,6 +99,18 @@
   gap: 24px;
   align-items: center;
 }
+.ets-transfer {
+  background: #e9f7f3;
+  border-color: #b9e8dc;
+  border-left: 4px solid #08786a;
+  scroll-margin-top: 100px;
+}
+.ets-transfer .ets-eyebrow { color: #075d53; }
+.ets-transfer h2 { margin: 0 0 8px; }
+.ets-transfer p { margin: 0 0 6px; }
+.ets-transfer-action { display: grid; gap: 7px; }
+.ets-transfer-action small { color: #334f53; }
+.ets-transfer-status { color: #075d53; font-weight: 650; }
 .ets-demo-toggle {
   position: fixed;
   bottom: 20px;

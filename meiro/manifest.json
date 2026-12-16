@@ -1,6 +1,12 @@
 {
  "instance": "https://ets-demo.eu1.pipes.meiro.io",
  "generated": "2026-10-02",
+ "bodrumTransferPilot": {
+  "mobileSourceId": "f3a50c8b-c612-47c2-ae88-4d0befb2f361",
+  "eligibilityAttributeId": "ets_demo_bodrum_transfer_offer",
+  "audienceId": "e11899cc-c12e-43db-96f7-630b5a2c8fee",
+  "inAppMessageId": "82076c50-a652-46ab-abc4-01c7c0c976d7"
+ },
  "bodrumAdvisorPilot": {
   "eventTypeId": "8ab50cde-3ec9-4841-88fc-9a0cdaf83ad5",
   "attributeId": "ets_demo_bodrum_advisor_lead",

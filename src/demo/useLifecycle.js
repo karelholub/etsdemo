@@ -9,6 +9,7 @@ import {
   freshState,
   LIFECYCLE_EVENT,
   STATE_KEY,
+  eligibleBodrumTransfer,
 } from "./model";
 const API =
   import.meta.env.VITE_MEIRO_PROFILE_URL ||
@@ -23,7 +24,12 @@ export function useLifecycle() {
     if (type === "purchase" && current.booking && current.stage === "booked")
       return current;
     if (type === "extra" && current.extras.includes(p.extra)) return current;
-    const s = saveState(reduce(current, type, p));
+    if (type === "extra" && p.extra === "transfer" &&
+      (p.bookingId !== current.booking?.id || !eligibleBodrumTransfer(current))) return current;
+    const details = type === "extra" && p.extra === "transfer"
+      ? { extra: p.extra, value: p.value }
+      : p;
+    const s = saveState(reduce(current, type, details));
     track("ets_demo_state", {
       ...snapshot(s),
       action: type,
